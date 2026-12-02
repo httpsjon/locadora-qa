@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Locadora de Consoles — Aluguel e Clientes</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">Locadora QA</p>
+        <h1>Aluguel de Consoles</h1>
+        <p class="subtitle">Gerenciador de Locações</p>
+      </div>
+      <div class="discount-badges" aria-label="Regras de desconto">
+        <span class="pill">7 a 14 dias: <strong>10% off</strong></span>
+        <span class="pill">15 a 30 dias: <strong>15% off</strong></span>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Navegação principal">
+      <button
+        type="button"
+        class="tab-button active"
+        id="tab-btn-locacao"
+        role="tab"
+        aria-selected="true"
+        aria-controls="tab-locacao"
+        data-tab="locacao"
+      >
+        Nova Locação
+      </button>
+      <button
+        type="button"
+        class="tab-button"
+        id="tab-btn-clientes"
+        role="tab"
+        aria-selected="false"
+        aria-controls="tab-clientes"
+        data-tab="clientes"
+      >
+        Cadastro de Clientes
+      </button>
+    </nav>
+
+    <section id="tab-locacao" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-locacao">
+      <form id="form-locacao" class="layout-grid">
+        <section class="panel" aria-labelledby="titulo-console">
+          <div class="panel-header">
+            <h2 id="titulo-console">1. Selecione o Console</h2>
+            <button type="button" id="btn-atualizar" class="btn-secondary">Atualizar lista</button>
+          </div>
+
+          <div id="consoles-grid" class="consoles-grid" role="radiogroup" aria-label="Consoles disponíveis">
+            <p class="empty-state">Carregando consoles...</p>
+          </div>
+        </section>
+
+        <aside class="panel sidebar" aria-labelledby="titulo-detalhes">
+          <h2 id="titulo-detalhes">2. Cliente e Devolução</h2>
+
+          <div class="field">
+            <label for="select-cliente">Cliente</label>
+            <select id="select-cliente" required>
+              <option value="">Carregando clientes...</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="input-data-devolucao">Data de devolução prevista</label>
+            <input type="date" id="input-data-devolucao" required />
+            <small class="hint">Período permitido: de 1 a 30 dias a partir de hoje.</small>
+          </div>
+
+          <div class="quick-days" aria-label="Atalhos de período">
+            <button type="button" class="chip" data-dias="3">3 dias</button>
+            <button type="button" class="chip" data-dias="7">7 dias (-10%)</button>
+            <button type="button" class="chip" data-dias="15">15 dias (-15%)</button>
+            <button type="button" class="chip" data-dias="30">30 dias (-15%)</button>
+          </div>
+
+          <div class="summary-card" id="resumo-locacao">
+            <h3>Resumo do Pedido</h3>
+            <dl class="summary-list">
+              <div>
+                <dt>Console</dt>
+                <dd id="resumo-console">Nenhum selecionado</dd>
+              </div>
+              <div>
+                <dt>Diária</dt>
+                <dd id="resumo-diaria">—</dd>
+              </div>
+              <div>
+                <dt>Período</dt>
+                <dd id="resumo-dias">—</dd>
+              </div>
+              <div>
+                <dt>Desconto</dt>
+                <dd id="resumo-desconto">—</dd>
+              </div>
+              <div class="summary-total">
+                <dt>Total previsto</dt>
+                <dd id="resumo-total">R$ 0,00</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div id="feedback" class="feedback" role="status" aria-live="polite" hidden></div>
+
+          <button type="submit" id="btn-confirmar" class="btn-primary" disabled>
+            Confirmar Locação
+          </button>
+        </aside>
+      </form>
+
+      <section class="panel history-panel" aria-labelledby="titulo-locacoes">
+        <h2 id="titulo-locacoes">Locações Registradas</h2>
+        <div id="feedback-lista-locacoes" class="feedback" role="status" aria-live="polite" hidden></div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Cliente</th>
+                <th>Console</th>
+                <th>Filial</th>
+                <th>Data Locação</th>
+                <th>Devolução Prevista</th>
+                <th>Dias</th>
+                <th>Valor Total</th>
+                <th>Status</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-locacoes">
+              <tr><td colspan="10" class="empty-state">Carregando locações...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <section id="tab-clientes" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-clientes" hidden>
+      <div class="client-layout">
+        <form id="form-cliente" class="panel">
+          <div class="panel-header">
+            <h2 id="titulo-form-cliente">Cadastrar Novo Cliente</h2>
+            <button type="button" id="btn-cancelar-edicao-cliente" class="btn-secondary" hidden>
+              Cancelar edição
+            </button>
+          </div>
+
+          <div class="form-section-title">Dados Pessoais</div>
+          <div class="form-grid">
+            <div class="field span-2">
+              <label for="cliente-nome">Nome completo *</label>
+              <input type="text" id="cliente-nome" maxlength="100" required placeholder="Ex.: Maria Oliveira" />
+            </div>
+
+            <div class="field">
+              <label for="cliente-cpf">CPF *</label>
+              <input
+                type="text"
+                id="cliente-cpf"
+                minlength="14"
+                maxlength="14"
+                pattern="\d{3}\.\d{3}\.\d{3}-\d{2}"
+                title="Informe um CPF válido no formato 000.000.000-00"
+                required
+                placeholder="000.000.000-00"
+              />
+            </div>
+
+            <div class="field">
+              <label for="cliente-telefone">Telefone</label>
+              <input type="text" id="cliente-telefone" maxlength="15" placeholder="(84) 99999-0000" />
+            </div>
+
+            <div class="field span-2">
+              <label for="cliente-email">E-mail</label>
+              <input type="email" id="cliente-email" maxlength="100" placeholder="cliente@email.com" />
+            </div>
+          </div>
+
+          <div class="form-section-title">Endereço</div>
+          <div class="form-grid">
+            <div class="field span-2">
+              <label for="cliente-rua">Rua *</label>
+              <input type="text" id="cliente-rua" maxlength="150" required placeholder="Ex.: Av. Augusto Severo" />
+            </div>
+
+            <div class="field">
+              <label for="cliente-numero">Número *</label>
+              <input type="text" id="cliente-numero" maxlength="10" required placeholder="Ex.: 120" />
+            </div>
+
+            <div class="field">
+              <label for="cliente-bairro">Bairro *</label>
+              <input type="text" id="cliente-bairro" maxlength="100" required placeholder="Ex.: Centro" />
+            </div>
+
+            <div class="field">
+              <label for="cliente-cidade">Cidade *</label>
+              <input type="text" id="cliente-cidade" maxlength="100" required placeholder="Ex.: Mossoró" />
+            </div>
+
+            <div class="field">
+              <label for="cliente-estado">Estado (UF) *</label>
+              <input type="text" id="cliente-estado" maxlength="2" required placeholder="RN" />
+            </div>
+          </div>
+
+          <div id="feedback-cliente" class="feedback" role="status" aria-live="polite" hidden></div>
+
+          <button type="submit" id="btn-cadastrar-cliente" class="btn-primary">
+            Cadastrar Cliente
+          </button>
+        </form>
+
+        <section class="panel" aria-labelledby="titulo-lista-clientes">
+          <div class="panel-header">
+            <h2 id="titulo-lista-clientes">Clientes Cadastrados</h2>
+            <button type="button" id="btn-atualizar-clientes" class="btn-secondary">Atualizar</button>
+          </div>
+
+          <div id="feedback-lista-clientes" class="feedback" role="status" aria-live="polite" hidden></div>
+
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Nome</th>
+                  <th>CPF</th>
+                  <th>Telefone</th>
+                  <th>E-mail</th>
+                  <th>Cidade/UF</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="tabela-clientes">
+                <tr><td colspan="7" class="empty-state">Carregando clientes...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <div id="modal-locacao" class="modal-backdrop" hidden>
+    <div class="modal-card panel" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-locacao">
+      <div class="panel-header">
+        <h2 id="titulo-modal-locacao">Editar Locação</h2>
+        <button type="button" id="btn-fechar-modal-locacao" class="btn-secondary">Fechar</button>
+      </div>
+
+      <form id="form-editar-locacao">
+        <div class="field">
+          <label for="edit-locacao-cliente">Cliente</label>
+          <select id="edit-locacao-cliente" required></select>
+        </div>
+
+        <div class="field">
+          <label for="edit-locacao-console">Console</label>
+          <select id="edit-locacao-console" required></select>
+        </div>
+
+        <div class="field">
+          <label for="edit-locacao-data">Nova data de devolução prevista</label>
+          <input type="date" id="edit-locacao-data" required />
+          <small id="edit-locacao-hint" class="hint"></small>
+        </div>
+
+        <div class="summary-card">
+          <dl class="summary-list">
+            <div>
+              <dt>Período atualizado</dt>
+              <dd id="edit-locacao-dias">—</dd>
+            </div>
+            <div class="summary-total">
+              <dt>Novo total previsto</dt>
+              <dd id="edit-locacao-total">R$ 0,00</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div id="feedback-editar-locacao" class="feedback" role="status" aria-live="polite" hidden></div>
+
+        <div class="modal-actions">
+          <button type="button" id="btn-cancelar-modal-locacao" class="btn-secondary">Cancelar</button>
+          <button type="submit" id="btn-salvar-locacao" class="btn-primary">Salvar Alterações</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-devolucao-antecipada" class="modal-backdrop" hidden>
+    <div class="modal-card panel" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-devolucao">
+      <div class="panel-header">
+        <h2 id="titulo-modal-devolucao">Devolução Antecipada</h2>
+        <button type="button" id="btn-fechar-modal-devolucao" class="btn-secondary">Fechar</button>
+      </div>
+
+      <form id="form-devolucao-antecipada">
+        <div class="summary-card">
+          <dl class="summary-list">
+            <div>
+              <dt>Cliente</dt>
+              <dd id="devolucao-cliente">—</dd>
+            </div>
+            <div>
+              <dt>Console</dt>
+              <dd id="devolucao-console">—</dd>
+            </div>
+            <div>
+              <dt>Previsão original</dt>
+              <dd id="devolucao-prevista">—</dd>
+            </div>
+            <div class="summary-total">
+              <dt>Valor contratado</dt>
+              <dd id="devolucao-valor">R$ 0,00</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="field">
+          <label for="devolucao-data-efetiva">Data da devolução antecipada</label>
+          <input type="date" id="devolucao-data-efetiva" required />
+          <small id="devolucao-hint" class="hint"></small>
+        </div>
+
+        <div class="notice-warning">
+          <strong>Sem reembolso:</strong> independente da data informada para devolução antecipada, o valor dos dias restantes não será reembolsado.
+        </div>
+
+        <div id="feedback-devolucao-antecipada" class="feedback" role="status" aria-live="polite" hidden></div>
+
+        <div class="modal-actions">
+          <button type="button" id="btn-cancelar-modal-devolucao" class="btn-secondary">Cancelar</button>
+          <button type="submit" id="btn-confirmar-devolucao" class="btn-primary">Confirmar Devolução</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

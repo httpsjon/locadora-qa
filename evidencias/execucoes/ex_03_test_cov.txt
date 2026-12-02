@@ -1,0 +1,69 @@
+﻿
+> locadora-qa@1.0.0 test:cov
+> cross-env NODE_OPTIONS=--experimental-vm-modules jest --coverage
+
+node.exe : (node:8320) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+No linha:1 caractere:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ((node:8320) Exp...nge at any time:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS tests/unit/locacaoservices.test.js
+(node:452) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS tests/integration/locacaoApi.test.js (5.796 s)
+  ● Console
+
+    console.error
+      ◇ injected env (5) from .env
+
+      2 | import dotenv from 'dotenv';
+      3 |
+    > 4 | dotenv.config();
+        |        ^
+      5 |
+      6 | const pool = mysql.createPool({
+      7 |   host: process.env.DB_HOST || 'localhost',
+
+      at W (node_modules/dotenv/dist/index.cjs:6:151)
+      at Object.M [as configDotenv] (node_modules/dotenv/dist/index.cjs:6:1119)
+      at Object.Y [as config] (node_modules/dotenv/dist/index.cjs:6:1226)
+      at config (src/config/db.js:4:8)
+
+    console.error
+      ◇ injected env (0) from .env
+
+      3 | import { criarLocacao, listarLocacoes } from './controllers/locacaoController.js';
+      4 |
+    > 5 | dotenv.config();
+        |        ^
+      6 |
+      7 | const app = express();
+      8 | app.use(express.json());
+
+      at W (node_modules/dotenv/dist/index.cjs:6:151)
+      at Object.M [as configDotenv] (node_modules/dotenv/dist/index.cjs:6:1119)
+      at Object.Y [as config] (node_modules/dotenv/dist/index.cjs:6:1226)
+      at config (src/app.js:5:8)
+
+-----------------------|---------|----------|---------|---------|-------------------
+File                   | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-----------------------|---------|----------|---------|---------|-------------------
+All files              |   93.05 |    83.67 |   88.88 |   93.05 |                   
+ src                   |   72.72 |       25 |      50 |   72.72 |                   
+  app.js               |   72.72 |       25 |      50 |   72.72 | 18-20             
+ src/config            |     100 |       50 |     100 |     100 |                   
+  db.js                |     100 |       50 |     100 |     100 | 7-10              
+ src/controllers       |   95.23 |       90 |     100 |   95.23 |                   
+  locacaoController.js |   95.23 |       90 |     100 |   95.23 | 72,144            
+ src/services          |     100 |      100 |     100 |     100 |                   
+  locacaoService.js    |     100 |      100 |     100 |     100 |                   
+-----------------------|---------|----------|---------|---------|-------------------
+
+Test Suites: 2 passed, 2 total
+Tests:       27 passed, 27 total
+Snapshots:   0 total
+Time:        10.308 s
+Ran all test suites.

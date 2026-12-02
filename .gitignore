@@ -1,0 +1,7 @@
+node_modules/
+.env
+coverage/
+*.log
+.bash_history
+.gitconfig
+.node_repl_history
